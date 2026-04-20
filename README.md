@@ -75,16 +75,3 @@ php artisan optimize:clear    # clear caches
 ./vendor/bin/pint             # format code
 ./vendor/bin/phpstan analyse  # check for issues
 ```
-
-## Logs
-
-Logs print to terminal (`LOG_CHANNEL=stderr` in `.env`) and to `storage/logs/laravel.log`.
-
-## Git
-
-Branch from `main`, commit clearly, open PR.
-
-```text
-feat: add property listings
-fix: price validation
-```
