@@ -38,7 +38,7 @@ class StorePropertyRequest extends FormRequest
             'floor_number'      => 'nullable|integer',
 
             // payment
-            'payment_type'      => 'nullable|in:cash,installments',
+            'payment_type'      => 'required|in:cash,installments',
             'installment_years' => 'nullable|integer|min:0',
             'down_payment'      => 'nullable|numeric|min:0',
 
@@ -49,18 +49,18 @@ class StorePropertyRequest extends FormRequest
             'furnishing_status' => 'nullable|in:furnished,semi_furnished,unfurnished',
 
             // location
-            'address'           => 'nullable|string|max:255',
-            'city'              => 'nullable|string|max:100',
-            'country'           => 'nullable|string|max:100',
+            'address'           => 'required|string|max:255',
+            'city'              => 'required|string|max:100',
+            'country'           => 'required|string|max:100',
 
             // extras
             'features'          => 'nullable|array',
 
             // status
-            'status'            => 'nullable|in:available,sold,rented',
+            'status'            => 'required|in:available,sold,rented',
 
             // relation
-            'agent_id'          => 'nullable|exists:users,id',
+            'agent_id'          => 'required|exists:users,id',
         ];
     }
 }

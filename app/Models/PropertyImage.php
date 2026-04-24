@@ -14,6 +14,10 @@ class PropertyImage extends Model
         'property_id',
     ];
 
+    protected $casts = [
+        'is_primary' => 'boolean',
+    ];
+
     // Each image belongs to one property
 
     public function property()

@@ -47,9 +47,6 @@ class Property extends Model
     ];
 
 
-    // Relationships
-
-
     // Property belongs to an Agent (User)
 
     public function agent()
@@ -78,8 +75,13 @@ class Property extends Model
         return $this->hasMany(PropertyVisit::class);
     }
 
-    // Property belongs to many users (favorites)
+    public function primaryImage()
+    {
+        return $this->hasOne(PropertyImage::class)->where('is_primary', true);
+    }
     
+    // Property belongs to many users (favorites)
+
     public function favoritedBy()
     {
         return $this->belongsToMany(User::class, 'favorites');

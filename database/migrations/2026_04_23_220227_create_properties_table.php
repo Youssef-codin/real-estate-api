@@ -28,7 +28,7 @@ return new class extends Migration
             $table->decimal('area_size', 10, 2)->nullable();
             $table->integer('floor_number')->nullable();
 
-            
+
 
             // payment
             $table->enum('payment_type', ['cash', 'installments'])->nullable();
@@ -59,6 +59,7 @@ return new class extends Migration
                   ->nullOnDelete();
 
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
