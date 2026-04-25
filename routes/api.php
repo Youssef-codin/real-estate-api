@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\PropertyController;
 use App\Http\Controllers\Api\PropertyImageController;
+use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -29,4 +31,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('favorites', [FavoriteController::class, 'store']);
     Route::delete('favorites/{propertyId}', [FavoriteController::class, 'destroy']);
     Route::post('favorites/toggle', [FavoriteController::class, 'toggle']);
+
+    Route::middleware('admin')->group(function () {
+        Route::apiResource('roles', RoleController::class);
+        Route::apiResource('users', UserController::class);
+    });
 });
