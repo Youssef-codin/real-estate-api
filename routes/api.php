@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\PropertyController;
 use App\Http\Controllers\Api\PropertyImageController;
 use Illuminate\Support\Facades\Route;
@@ -23,4 +24,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('property-images', [PropertyImageController::class, 'store']);
     Route::delete('property-images/{id}', [PropertyImageController::class, 'destroy']);
     Route::post('property-images/{id}/primary', [PropertyImageController::class, 'setPrimary']);
+
+    Route::get('favorites', [FavoriteController::class, 'index']);
+    Route::post('favorites', [FavoriteController::class, 'store']);
+    Route::delete('favorites/{propertyId}', [FavoriteController::class, 'destroy']);
+    Route::post('favorites/toggle', [FavoriteController::class, 'toggle']);
 });

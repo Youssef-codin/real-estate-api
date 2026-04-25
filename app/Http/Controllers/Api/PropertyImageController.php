@@ -17,7 +17,7 @@ class PropertyImageController extends Controller
     {
         $images = $this->service->getByProperty($propertyId);
 
-         return ApiResponse::success($images, 'Images Fetched', 201);
+        return ApiResponse::success($images, 'Images Fetched', 201);
 
     }
 
@@ -37,11 +37,8 @@ class PropertyImageController extends Controller
     public function destroy(int $id): JsonResponse
     {
         $this->service->delete($id);
+        return ApiResponse::success(null, "Image deleted", 201);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Image deleted',
-        ]);
     }
 
     // Set primary
