@@ -75,3 +75,33 @@ php artisan optimize:clear    # clear caches
 ./vendor/bin/pint             # format code
 ./vendor/bin/phpstan analyse  # check for issues
 ```
+
+## How Visits Work
+
+### User books a visit:
+```
+1. User picks date + time range (e.g., 10:00-11:00)
+2. System checks:
+   - Is the agent free at that time? ✓
+   - Are there < 3 other visitors at the same time? ✓
+   - Are there < 5 visits that day? ✓
+3. Visit is created → status: "pending"
+```
+
+### Agent responds:
+```
+- Approve → status: "approved" ✓
+- Reject → status: "rejected"
+- Propose alternate → status: "proposed" + note: "How about 2pm instead?"
+```
+
+### If proposed:
+```
+User reads note → makes a NEW visit request for the proposed time
+(Old visit stays as "proposed" - user can cancel it)
+```
+
+### Limits:
+- Max 3 visitors per time slot per property
+- Max 5 visits per property per day
+- Agent can only be one place at a time
