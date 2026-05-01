@@ -11,7 +11,8 @@ class PropertyVisit extends Model
 
     protected $fillable = [
         'visit_date',
-        'visit_time',
+        'start_time',
+        'end_time',
         'status',
         'note',
         'property_id',
