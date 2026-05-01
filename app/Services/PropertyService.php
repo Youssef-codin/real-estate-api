@@ -1,7 +1,11 @@
 <?php
 namespace App\Services;
 
+use App\Http\Requests\Property\StorePropertyRequest;
 use App\Models\Property;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class PropertyService
 {
@@ -72,14 +76,76 @@ class PropertyService
 
     public function create(array $data)
     {
-        //! notes
-        // transaction
-        // create property
-        // must create property images
-        // error rollback if not commit
+
+
         $property = Property::create($data);
 
         return $property;
+
+    }
+
+    public function storePropertyWithImages(StorePropertyRequest  $request)
+    {
+        try {
+
+            DB::beginTransaction();
+
+            $property = Property::create([
+
+                'title'             => $request->title,
+                'description'       => $request->description,
+                'price'             => $request->price,
+
+                'type'              => $request->type,
+                'property_type'     => $request->property_type,
+
+                'bedrooms_count'    => $request->bedrooms_count,
+                'bathrooms_count'   => $request->bathrooms_count,
+                'area_size'         => $request->area_size,
+                'floor_number'      => $request->floor_number,
+
+                'payment_type'      => $request->payment_type,
+                'installment_years' => $request->installment_years,
+                'down_payment'      => $request->down_payment,
+
+                'owner_type'        => $request->owner_type,
+
+                'furnishing_status' => $request->furnishing_status,
+
+                'address'           => $request->address,
+                'city'              => $request->city,
+                'country'           => $request->country,
+
+                'features'          => $request->features,
+
+                'agent_id'          => auth()->id(),
+            ]);
+
+            if ($request->hasFile('images')) {
+
+                foreach ($request->file('images') as $image) {
+
+                    $path = $image->store('properties', 'public');
+
+                    $property->images()->create([
+                        'image' => $path,
+                    ]);
+                }
+            }
+
+            DB::commit();
+
+            return $property->load(['images', 'agent']);
+
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            throw new \App\Exceptions\AppException(
+                'Failed to create property',
+                500
+            );
+        }
 
     }
 
@@ -134,17 +200,78 @@ class PropertyService
 
     public function forceDelete(int $id)
     {
+        try {
 
-        $property = Property::withTrashed()->find($id);
-        if (! $property) {
-            throw new \App\Exceptions\AppException('Property not found to delete', 404);
+            DB::beginTransaction();
+
+            $property = Property::with([
+                'images',
+                'inquiries',
+                'visits',
+            ])
+                ->withTrashed()
+                ->find($id);
+
+            if (! $property) {
+                throw new \App\Exceptions\AppException(
+                    'Property not found to delete',
+                    404
+                );
+            }
+
+            // Prevent delete if there are pending inquiries
+            $hasPendingInquiries = $property->inquiries()
+                ->where('status', 'pending')
+                ->exists();
+
+            if ($hasPendingInquiries) {
+                throw new \App\Exceptions\AppException(
+                    'Cannot delete property with pending inquiries',
+                    400
+                );
+            }
+
+            // Prevent delete if there are pending or approved visits in future
+            $hasActiveVisits = $property->visits()
+                ->whereIn('status', ['pending', 'approved'])
+                ->whereDate('visit_date', '>=', Carbon::today())
+                ->exists();
+
+            if ($hasActiveVisits) {
+                throw new \App\Exceptions\AppException(
+                    'Cannot delete property with active future visits',
+                    400
+                );
+            }
+
+            // Delete images from storage
+            foreach ($property->images as $image) {
+
+                if (Storage::disk('public')->exists($image->image)) {
+
+                    Storage::disk('public')->delete($image->image);
+                }
+            }
+
+            // Delete image records
+            $property->images()->delete();
+
+            // Force delete property
+            $property->forceDelete();
+
+            DB::commit();
+
+            return $property;
+
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            throw new \App\Exceptions\AppException(
+                $e->getMessage(),
+                $e->getCode() ?: 500
+            );
         }
-        //  CHECK IF inquires state pending or visit not pending or approvied with visted date in future
-        // remove all image of these property
-
-        $property->forceDelete();
-
-        return $property;
 
     }
 }

@@ -23,4 +23,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('property-images', [PropertyImageController::class, 'store']);
     Route::delete('property-images/{id}', [PropertyImageController::class, 'destroy']);
     Route::post('property-images/{id}/primary', [PropertyImageController::class, 'setPrimary']);
+   
 });

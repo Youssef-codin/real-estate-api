@@ -3,6 +3,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Property\StorePropertyRequest;
+use App\Http\Requests\Property\StorePropertyWithImagesRequest;
 use App\Http\Requests\Property\UpdatePropertyRequest;
 use App\Http\Responses\ApiResponse;
 use App\Services\PropertyService;
@@ -31,6 +32,11 @@ class PropertyController extends Controller
     public function store(StorePropertyRequest $request): JsonResponse
     {
         $data = $this->service->create($request->validated());
+        return ApiResponse::success($data, 'Property created', 201);
+
+    }
+    public function storeWithImages(StorePropertyWithImagesRequest $request){
+        $data = $this->service->storePropertyWithImages($request->validated());
         return ApiResponse::success($data, 'Property created', 201);
 
     }
