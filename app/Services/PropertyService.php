@@ -1,7 +1,6 @@
 <?php
 namespace App\Services;
 
-use App\Http\Requests\Property\StorePropertyRequest;
 use App\Models\Property;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -77,14 +76,13 @@ class PropertyService
     public function create(array $data)
     {
 
-
         $property = Property::create($data);
 
         return $property;
 
     }
 
-    public function storePropertyWithImages(StorePropertyRequest  $request)
+    public function storePropertyWithImages(array $data, $images)
     {
         try {
 
@@ -92,43 +90,44 @@ class PropertyService
 
             $property = Property::create([
 
-                'title'             => $request->title,
-                'description'       => $request->description,
-                'price'             => $request->price,
+                'title'             => $data['title'],
+                'description'       => $data['description'],
+                'price'             => $data['price'],
 
-                'type'              => $request->type,
-                'property_type'     => $request->property_type,
+                'type'              => $data['type'],
+                'property_type'     => $data['property_type'],
 
-                'bedrooms_count'    => $request->bedrooms_count,
-                'bathrooms_count'   => $request->bathrooms_count,
-                'area_size'         => $request->area_size,
-                'floor_number'      => $request->floor_number,
+                'bedrooms_count'    => $data['bedrooms_count'] ?? null,
+                'bathrooms_count'   => $data['bathrooms_count'] ?? null,
+                'area_size'         => $data['area_size'] ?? null,
+                'floor_number'      => $data['floor_number'] ?? null,
 
-                'payment_type'      => $request->payment_type,
-                'installment_years' => $request->installment_years,
-                'down_payment'      => $request->down_payment,
+                'payment_type'      => $data['payment_type'],
+                'installment_years' => $data['installment_years'] ?? null,
+                'down_payment'      => $data['down_payment'] ?? null,
 
-                'owner_type'        => $request->owner_type,
+                'owner_type'        => $data['owner_type'],
+                'furnishing_status' => $data['furnishing_status'] ?? null,
 
-                'furnishing_status' => $request->furnishing_status,
+                'address'           => $data['address'],
+                'city'              => $data['city'],
+                'country'           => $data['country'],
 
-                'address'           => $request->address,
-                'city'              => $request->city,
-                'country'           => $request->country,
-
-                'features'          => $request->features,
+                'features'          => $data['features'] ?? null,
 
                 'agent_id'          => auth()->id(),
             ]);
 
-            if ($request->hasFile('images')) {
+            // Upload Images
+            if ($images && count($images)) {
 
-                foreach ($request->file('images') as $image) {
+                foreach ($images as $index => $image) {
 
                     $path = $image->store('properties', 'public');
 
                     $property->images()->create([
-                        'image' => $path,
+                        'image_url'  => $path,
+                        'is_primary' => $index === 0, 
                     ]);
                 }
             }
@@ -142,7 +141,7 @@ class PropertyService
             DB::rollBack();
 
             throw new \App\Exceptions\AppException(
-                'Failed to create property',
+                "Feild to create property " . $e->getMessage(),
                 500
             );
         }

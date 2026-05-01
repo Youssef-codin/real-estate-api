@@ -18,6 +18,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::post('/property', [PropertyController::class, "store"]);
+    Route::post('/property/images/store', [PropertyController::class, "storeWithImages"]);
     Route::get('/properties/{page?}', [PropertyController::class, "index"]);
     Route::get('/property/{id}', [PropertyController::class, "show"]);
     Route::patch('/property/{id}', [PropertyController::class, "update"]);

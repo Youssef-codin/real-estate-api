@@ -13,8 +13,8 @@ use Illuminate\Http\Request;
 class PropertyController extends Controller
 {
 
-
-    public function __construct(protected PropertyService $service){}
+    public function __construct(protected PropertyService $service)
+    {}
 
     public function index(): JsonResponse
     {
@@ -35,8 +35,10 @@ class PropertyController extends Controller
         return ApiResponse::success($data, 'Property created', 201);
 
     }
-    public function storeWithImages(StorePropertyWithImagesRequest $request){
-        $data = $this->service->storePropertyWithImages($request->validated());
+    public function storeWithImages(StorePropertyWithImagesRequest $request)
+    {
+        $data = $this->service->storePropertyWithImages($request->validated(),
+            $request->file('images'));
         return ApiResponse::success($data, 'Property created', 201);
 
     }

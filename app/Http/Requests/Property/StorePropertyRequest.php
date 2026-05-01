@@ -24,7 +24,7 @@ class StorePropertyRequest extends FormRequest
         return [
 
             'title'             => 'required|string|max:255',
-            'description'       => 'nullable|string',
+            'description'       => 'required|string',
             'price'             => 'required|numeric|min:0',
             'type'              => 'required|in:rent,sale',
             'property_type'     => 'required|in:apartment,villa,office,shop,land',
@@ -35,7 +35,7 @@ class StorePropertyRequest extends FormRequest
             'payment_type'      => 'required|in:cash,installments',
             'installment_years' => 'nullable|integer|min:0',
             'down_payment'      => 'nullable|numeric|min:0',
-            'owner_type'        => 'nullable|in:owner,agent,developer',
+            'owner_type'        => 'required|in:owner,agent,developer',
             'furnishing_status' => 'nullable|in:furnished,semi_furnished,unfurnished',
             'address'           => 'required|string|max:255',
             'city'              => 'required|string|max:100',
