@@ -18,6 +18,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::post('/property', [PropertyController::class, "store"]);
+    Route::post('/property/images/store', [PropertyController::class, "storeWithImages"]);
     Route::get('/properties/{page?}', [PropertyController::class, "index"]);
     Route::get('/property/{id}', [PropertyController::class, "show"]);
     Route::patch('/property/{id}', [PropertyController::class, "update"]);
@@ -28,6 +29,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('property-images', [PropertyImageController::class, 'store']);
     Route::delete('property-images/{id}', [PropertyImageController::class, 'destroy']);
     Route::post('property-images/{id}/primary', [PropertyImageController::class, 'setPrimary']);
+
 
     Route::get('favorites', [FavoriteController::class, 'index']);
     Route::post('favorites', [FavoriteController::class, 'store']);
@@ -58,4 +60,5 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('roles', RoleController::class);
         Route::apiResource('users', UserController::class);
     });
+
 });
